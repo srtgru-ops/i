@@ -1,0 +1,1312 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام تصنيف شهادات IBTAMEA حسب كليات وتخصصات جامعة تبوك</title>
+  <style>
+    :root {
+      --bg: #f5f7fb; --panel: #ffffff; --panel2: #eef3fb; --text: #172033; --muted: #637083;
+      --line: #dfe6f1; --accent: #0f766e; --accent2: #2563eb; --good: #16a34a; --warn: #d97706;
+      --shadow: 0 14px 35px rgba(15, 23, 42, .08); --radius: 18px;
+    }
+    body.dark {
+      --bg: #0b1120; --panel: #111827; --panel2: #172033; --text: #eef2ff; --muted: #a8b3c7;
+      --line: #273348; --accent: #2dd4bf; --accent2: #60a5fa; --good: #22c55e; --warn: #f59e0b;
+      --shadow: 0 14px 35px rgba(0, 0, 0, .35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top right, rgba(37, 99, 235, .14), transparent 28%),
+                  radial-gradient(circle at bottom left, rgba(15, 118, 110, .15), transparent 30%), var(--bg);
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif; color: var(--text); line-height: 1.6;
+    }
+    .wrap { max-width: 1420px; margin: 0 auto; padding: 26px; }
+    .hero { display: grid; grid-template-columns: 1.2fr .8fr; gap: 18px; align-items: stretch; margin-bottom: 18px; }
+    .hero-card, .panel { background: linear-gradient(180deg, rgba(255,255,255,.05), transparent), var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .hero-card { padding: 26px; overflow: hidden; position: relative; }
+    .hero-card:before { content: ""; position: absolute; width: 190px; height: 190px; border-radius: 50%; background: rgba(37, 99, 235, .12); left: -60px; top: -50px; }
+    h1 { margin: 0 0 8px; font-size: clamp(25px, 3vw, 42px); letter-spacing: -.5px; }
+    .subtitle { color: var(--muted); font-size: 15px; max-width: 880px; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+    button, .btn { border: 0; border-radius: 12px; padding: 11px 15px; font-weight: 800; cursor: pointer; background: var(--accent); color: #fff; text-decoration: none; display: inline-flex; gap: 8px; align-items: center; }
+    button.secondary { background: var(--panel2); color: var(--text); border: 1px solid var(--line); }
+    .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 18px; }
+    .stat { padding: 18px; border-radius: 16px; border: 1px solid var(--line); background: var(--panel2); }
+    .stat b { display: block; font-size: 27px; line-height: 1.05; color: var(--accent2); word-break: break-word; }
+    .stat span { color: var(--muted); font-size: 13px; }
+    .grid { display: grid; grid-template-columns: 380px 1fr; gap: 18px; align-items: start; }
+    .panel { padding: 18px; }
+    .panel h2 { margin: 0 0 12px; font-size: 20px; }
+    label { display: block; font-weight: 800; margin: 12px 0 6px; font-size: 13px; }
+    input, select, textarea { width: 100%; border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 12px; padding: 11px 12px; outline: none; font-family: inherit; }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent2); box-shadow: 0 0 0 4px rgba(37, 99, 235, .10); }
+    .result { margin-top: 14px; padding: 15px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel2); }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: rgba(37, 99, 235, .10); color: var(--accent2); border: 1px solid rgba(37, 99, 235, .18); margin: 3px 0; font-size: 12px; font-weight: 800; }
+    .pill.good { color: var(--good); background: rgba(22, 163, 74, .10); border-color: rgba(22, 163, 74, .18); }
+    .pill.warn { color: var(--warn); background: rgba(217, 119, 6, .10); border-color: rgba(217, 119, 6, .18); }
+    .filters { display: grid; grid-template-columns: 1.4fr .8fr .9fr .9fr .7fr; gap: 10px; margin-bottom: 14px; }
+    .table-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+    table { width: 100%; border-collapse: collapse; min-width: 1280px; }
+    th, td { border-bottom: 1px solid var(--line); padding: 11px 10px; vertical-align: top; text-align: right; font-size: 13px; }
+    th { position: sticky; top: 0; z-index: 2; background: var(--panel2); color: var(--text); font-size: 12px; white-space: nowrap; }
+    tr:hover td { background: rgba(37, 99, 235, .05); }
+    .score { min-width: 85px; font-weight: 900; color: var(--good); }
+    .bar { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; margin-top: 5px; }
+    .bar span { display:block; height:100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+    .cards { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 12px; }
+    .card-mini { border: 1px solid var(--line); background: var(--panel2); border-radius: 15px; padding: 12px; }
+    .card-mini b { color: var(--accent2); font-size: 22px; }
+    .note { color: var(--muted); font-size: 13px; margin-top: 10px; }
+    .method { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
+    .method div { padding: 14px; border-radius: 16px; background: var(--panel2); border: 1px solid var(--line); }
+    .method h3 { margin: 0 0 6px; font-size: 15px; }
+    .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom: 14px; }
+    .tab { background: var(--panel2); color: var(--text); border:1px solid var(--line); }
+    .tab.active { background: var(--accent2); color:#fff; }
+
+    .spec-confirm { display: grid; grid-template-columns: 1fr; gap: 8px; max-height: 520px; overflow: auto; padding-left: 4px; }
+    .spec-confirm .card-mini b { font-size: 15px; color: var(--text); }
+    .spec-confirm .meta { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
+    .badge-mini { display:inline-flex; align-items:center; border:1px solid var(--line); background: var(--panel); border-radius:999px; padding:3px 8px; font-size:11px; font-weight:800; color: var(--muted); }
+
+    .marketing-box { margin: 14px 0 18px; padding: 16px; border-radius: 18px; background: linear-gradient(135deg, rgba(15, 118, 110, .09), rgba(37, 99, 235, .08)); border: 1px solid var(--line); }
+    .marketing-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom: 12px; }
+    .marketing-head h2 { margin:0; }
+    .marketing-grid { display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .marketing-item { background: var(--panel); border:1px solid var(--line); border-radius:16px; padding:13px; box-shadow: 0 8px 20px rgba(15, 23, 42, .04); }
+    .marketing-item h3 { margin:0 0 8px; font-size:15px; color: var(--accent2); }
+    .marketing-item p { margin:0; color: var(--muted); font-size:13px; line-height:1.9; }
+    .marketing-item b { color: var(--text); }
+    @media (max-width: 1050px) { .marketing-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 1050px) { .hero, .grid, .filters { grid-template-columns: 1fr; } .method { grid-template-columns: 1fr; } .wrap { padding: 14px; } }
+    @media print { .actions, .grid > .panel:first-child, .filters button, .no-print, .tabs { display: none !important; } body { background: white; } .wrap { max-width: none; padding: 0; } .hero, .grid { display: block; } .panel, .hero-card { box-shadow: none; border-color: #bbb; } table { min-width: auto; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="hero-card">
+        <h1>نظام تصنيف شهادات IBTAMEA حسب كليات وتخصصات جامعة تبوك</h1>
+        <div class="subtitle">
+          أداة تفاعلية تساعدك تعرف كل شهادة في نموذج ATP 2026 تندرج غالبًا تحت أي كلية وأي تخصص موجود في جامعة تبوك، مع توضيح مرحلة التخصص: بكالوريوس أو دبلوم أو ماجستير. التصنيف اجتهادي للتسويق والتخطيط، وليس اعتمادًا أكاديميًا رسميًا من أي كلية.
+        </div>
+        <div class="actions">
+          <button onclick="window.print()">طباعة / حفظ PDF</button>
+          <button class="secondary" onclick="exportCSV()">تحميل الجدول CSV</button>
+          <button class="secondary" onclick="toggleDark()">تبديل الوضع الداكن</button>
+        </div>
+      </div>
+      <div class="hero-card stats">
+        <div class="stat"><b id="totalCerts">0</b><span>إجمالي الشهادات</span></div>
+        <div class="stat"><b id="totalColleges">0</b><span>كليات مستهدفة</span></div>
+        <div class="stat"><b id="totalSpecs">0</b><span>تخصصات من جامعة تبوك</span></div>
+        <div class="stat"><b id="topSpec">-</b><span>أكثر تخصص ارتباطًا</span></div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <aside class="panel">
+        <h2>مصنّف سريع لشهادة جديدة</h2>
+        <p class="note">اكتب اسم شهادة غير موجودة، والنظام يقترح الكلية والتخصص بناءً على الكلمات المفتاحية.</p>
+        <label>اسم الشهادة</label>
+        <input id="newCertName" placeholder="مثال: Cybersecurity Fundamentals أو إدارة الفعاليات" />
+        <label>الاختصار اختياري</label>
+        <input id="newCertCode" placeholder="مثال: CYB" />
+        <button style="width:100%; justify-content:center; margin-top:12px" onclick="classifyNew()">صنّف الآن</button>
+        <div id="newResult" class="result" style="display:none"></div>
+
+        <h2 style="margin-top:22px">ملخص حسب تخصصات جامعة تبوك</h2>
+        <div id="specCards" class="cards"></div>
+
+        <h2 style="margin-top:22px">ملخص حسب الكلية</h2>
+        <div id="collegeCards" class="cards"></div>
+
+        <div class="note">
+          قاعدة مختصرة: لا يظهر في خانة التخصص إلا تخصص موجود ضمن جامعة تبوك؛ إداري/تسويقي → إدارة الأعمال أو التسويق، تقني/بيانات/AI → الحاسبات أو نظم المعلومات، لغة/تدريب → اللغة الإنجليزية أو مناهج وطرق تدريس، سياحة/ضيافة → تخصصات السياحة والضيافة.
+        </div>
+        <details class="result" style="margin-top:14px">
+          <summary style="cursor:pointer;font-weight:900">عرض تخصصات جامعة تبوك المستخدمة</summary>
+          <div id="utSpecList" style="margin-top:10px"></div>
+        </details>
+
+        <h2 style="margin-top:22px">تأكيد وجود التخصصات في جامعة تبوك</h2>
+        <p class="note">هذا القسم يوضح التخصصات المستخدمة في ربط الشهادات، مع الكلية والمرحلة الدراسية داخل جامعة تبوك.</p>
+        <div id="utSpecMetaCards" class="spec-confirm"></div>
+      </aside>
+
+      <main class="panel">
+        <h2>جدول الشهادات وربطها بالكليات والتخصصات</h2>
+        <div class="filters">
+          <input id="searchBox" placeholder="ابحث باسم الشهادة أو الاختصار أو الكلية أو تخصص جامعة تبوك..." oninput="renderTable()" />
+          <select id="categoryFilter" onchange="renderTable()"><option value="">كل التصنيفات</option></select>
+          <select id="collegeFilter" onchange="renderTable()"><option value="">كل الكليات</option></select>
+          <select id="specFilter" onchange="renderTable()"><option value="">كل التخصصات</option></select>
+          <select id="fitFilter" onchange="renderTable()">
+            <option value="">كل الدرجات</option><option value="95">ملاءمة 95% فأكثر</option><option value="90">ملاءمة 90% فأكثر</option><option value="85">ملاءمة 85% فأكثر</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>الشهادة</th><th>الاختصار</th><th>التصنيف</th><th>الكلية الرئيسية</th><th>التخصص الرئيسي بجامعة تبوك + المرحلة</th><th>تخصصات إضافية بجامعة تبوك + المرحلة</th><th>كليات مناسبة إضافية</th><th>مسار التسويق</th><th>درجة الملاءمة</th><th>سبب الربط</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+
+        <section class="marketing-box">
+          <div class="marketing-head">
+            <div>
+              <h2>أفضل طريقة للتسويق حسب التخصص</h2>
+              <p class="note">تقسيم سريع يساعدك تحدد الشهادات الأنسب لكل مجموعة تخصصات داخل جامعة تبوك.</p>
+            </div>
+          </div>
+          <div class="marketing-grid">
+            <div class="marketing-item">
+              <h3>الشهادات الإدارية</h3>
+              <p>مثل <b>Leadership, Business Management, HRM, Project Management, Happy Organization</b> تناسب: <b>إدارة الأعمال، الموارد البشرية، الإدارة المكتبية</b>.</p>
+            </div>
+            <div class="marketing-item">
+              <h3>الشهادات التسويقية وخدمة العملاء</h3>
+              <p>مثل <b>Sales, Customer Service, CRM, Digital Marketing, Brand Strategy, Customer Experience</b> تناسب: <b>التسويق، إدارة الأعمال، نظم المعلومات الإدارية</b>.</p>
+            </div>
+            <div class="marketing-item">
+              <h3>الشهادات التقنية والتحليلية</h3>
+              <p>مثل <b>AIG, CTS, PBI, DBI, ACE</b> تناسب: <b>علوم الحاسب، تقنية المعلومات، البرمجة وعلوم الحاسب، نظم المعلومات الإدارية، الإحصاء</b>.</p>
+            </div>
+            <div class="marketing-item">
+              <h3>الشهادات المالية والحوكمة</h3>
+              <p>مثل <b>Accounting and Budgeting, Corporate Governance</b> تناسب: <b>المحاسبة، التمويل والاستثمار، القانون، إدارة الأعمال</b>.</p>
+            </div>
+            <div class="marketing-item">
+              <h3>الشهادات السياحية والضيافة</h3>
+              <p>مثل <b>Tourism and Hospitality, Effective Crowd Management, Business Etiquette, Customer Service</b> تناسب: <b>السفر والسياحة، إدارة الضيافة، إدارة الأغذية والمشروبات</b>.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="method no-print">
+          <div><h3>1) كلية رئيسية</h3><p class="note">أفضل جهة تبدأ التسويق منها لأن محتوى الشهادة قريب من تخصصها.</p></div>
+          <div><h3>2) تخصص رئيسي</h3><p class="note">لا يتم استخدام إلا تخصص موجود في جامعة تبوك حسب دليل القبول/البرامج الأكاديمية.</p></div>
+          <div><h3>3) تخصصات بديلة</h3><p class="note">كل التخصصات البديلة في الجدول من تخصصات جامعة تبوك، وليست أسماء عامة من سوق العمل.</p></div>
+        </section>
+      </main>
+    </section>
+  </div>
+
+<script>
+const utSpecialties = [
+  "الطب والجراحة",
+  "دكتور صيدلة",
+  "تقنية المختبرات الطبية",
+  "العلاج الطبيعي",
+  "التمريض",
+  "الهندسة المدنية",
+  "الهندسة الكهربائية",
+  "الهندسة الميكانيكية",
+  "الهندسة الصناعية",
+  "هندسة الحاسب",
+  "تقنية المعلومات",
+  "علوم الحاسب",
+  "الأحياء",
+  "الرياضيات",
+  "الكيمياء",
+  "الكيمياء الحيوية",
+  "الإحصاء",
+  "علوم وتقنيات النبات",
+  "النظم الغذائية المستدامة",
+  "المحاسبة",
+  "التمويل والاستثمار",
+  "نظم المعلومات الإدارية",
+  "التسويق",
+  "إدارة الأعمال",
+  "القانون",
+  "الشريعة",
+  "اللغة الإنجليزية",
+  "التصميم الداخلي",
+  "تصميم الأزياء والمنسوجات",
+  "إدارة المحميات",
+  "السجلات الطبية",
+  "مكافحة العدوى",
+  "الموارد البشرية",
+  "البرمجة وعلوم الحاسب",
+  "الصحة العامة",
+  "حماية البيئة والموارد الطبيعية",
+  "الدراسات البيئية",
+  "أنظمة المراقبة",
+  "الإدارة المكتبية",
+  "السفر والسياحة",
+  "إدارة الضيافة",
+  "إدارة الأغذية والمشروبات",
+  "مناهج وطرق تدريس",
+  "التربية الخاصة",
+  "القياس والتقويم",
+  "الإدارة والتخطيط التربوي",
+  "التدخل المبكر والطفولة المبكرة",
+  "اللغة العربية"
+];
+
+const utSpecialtyMeta = [
+  {name:"إدارة الأعمال", college:"كلية إدارة الأعمال", level:"بكالوريوس", duration:"4 سنوات"},
+  {name:"التسويق", college:"كلية إدارة الأعمال", level:"بكالوريوس", duration:"4 سنوات"},
+  {name:"نظم المعلومات الإدارية", college:"كلية إدارة الأعمال", level:"بكالوريوس", duration:"4 سنوات"},
+  {name:"المحاسبة", college:"كلية إدارة الأعمال", level:"بكالوريوس", duration:"4 سنوات"},
+  {name:"التمويل والاستثمار", college:"كلية إدارة الأعمال", level:"بكالوريوس", duration:"4 سنوات"},
+  {name:"القانون", college:"كلية الشريعة والقانون", level:"بكالوريوس", duration:"4 سنوات"},
+  {name:"الشريعة", college:"كلية الشريعة والقانون", level:"بكالوريوس", duration:"4 سنوات"},
+  {name:"اللغة الإنجليزية", college:"كلية التربية والآداب", level:"بكالوريوس", duration:"4 سنوات"},
+  {name:"مناهج وطرق تدريس", college:"كلية التربية والآداب", level:"ماجستير", duration:"دراسات عليا"},
+  {name:"الإدارة والتخطيط التربوي", college:"كلية التربية والآداب", level:"ماجستير", duration:"دراسات عليا"},
+  {name:"علوم الحاسب", college:"كلية الحاسبات و تقنية المعلومات", level:"بكالوريوس", duration:"4 سنوات"},
+  {name:"تقنية المعلومات", college:"كلية الحاسبات و تقنية المعلومات", level:"بكالوريوس", duration:"4 سنوات"},
+  {name:"هندسة الحاسب", college:"كلية الحاسبات و تقنية المعلومات", level:"بكالوريوس", duration:"4 سنوات"},
+  {name:"الإحصاء", college:"كلية العلوم", level:"بكالوريوس", duration:"4 سنوات"},
+  {name:"الرياضيات", college:"كلية العلوم", level:"بكالوريوس", duration:"4 سنوات"},
+  {name:"الهندسة الصناعية", college:"كلية الهندسة", level:"بكالوريوس", duration:"4 سنوات"},
+  {name:"الهندسة المدنية", college:"كلية الهندسة", level:"بكالوريوس", duration:"4 سنوات"},
+  {name:"التصميم الداخلي", college:"كلية التصاميم والفنون", level:"بكالوريوس", duration:"4 سنوات"},
+  {name:"تصميم الأزياء والمنسوجات", college:"كلية التصاميم والفنون", level:"بكالوريوس", duration:"4 سنوات"},
+  {name:"الموارد البشرية", college:"الكلية التطبيقية", level:"دبلوم متوسط", duration:"سنتان ونصف"},
+  {name:"البرمجة وعلوم الحاسب", college:"الكلية التطبيقية", level:"دبلوم متوسط", duration:"سنتان ونصف"},
+  {name:"الإدارة المكتبية", college:"الكلية التطبيقية", level:"دبلوم مشارك", duration:"سنة ونصف"},
+  {name:"أنظمة المراقبة", college:"الكلية التطبيقية", level:"دبلوم مشارك", duration:"سنة ونصف"},
+  {name:"السفر والسياحة", college:"كلية السياحة والضيافة", level:"دبلوم متوسط", duration:"سنتان ونصف"},
+  {name:"إدارة الضيافة", college:"كلية السياحة والضيافة", level:"دبلوم متوسط", duration:"سنتان ونصف"},
+  {name:"إدارة الأغذية والمشروبات", college:"كلية السياحة والضيافة", level:"دبلوم متوسط", duration:"سنتان ونصف"}
+];
+const utSpecialtyLookup = Object.fromEntries(utSpecialtyMeta.map(x => [x.name, x]));
+function getSpecMeta(spec) {
+  return utSpecialtyLookup[spec] || {name: spec, college: "جامعة تبوك", level: "موجود — يحتاج تحقق المرحلة", duration: "-"};
+}
+function specBadge(spec, cls="") {
+  const m = getSpecMeta(spec);
+  return `<span class="pill ${cls}" title="${m.college} - ${m.level} - ${m.duration}">${spec} <small style="opacity:.72;font-weight:900">✓ ${m.level}</small></span>`;
+}
+
+const certs = [
+  {
+    "category": "FC - Foundation",
+    "name": "Sales",
+    "code": "SA",
+    "primary": "كلية إدارة الاعمال",
+    "secondary": [
+      "الكلية التطبيقية"
+    ],
+    "primarySpec": "التسويق",
+    "secondarySpec": [
+      "إدارة الأعمال",
+      "نظم المعلومات الإدارية"
+    ],
+    "fit": 96,
+    "track": "تسويق ومبيعات",
+    "reason": "الأقرب لتخصص التسويق في جامعة تبوك، مع ارتباط مباشر بإدارة الأعمال ونظم المعلومات الإدارية عند استخدام أدوات البيع والمتابعة."
+  },
+  {
+    "category": "FC - Foundation",
+    "name": "Customer Service",
+    "code": "CS",
+    "primary": "كلية إدارة الاعمال",
+    "secondary": [
+      "كلية السياحة والضيافة",
+      "الكلية التطبيقية"
+    ],
+    "primarySpec": "إدارة الأعمال",
+    "secondarySpec": [
+      "التسويق",
+      "إدارة الضيافة",
+      "السفر والسياحة"
+    ],
+    "fit": 92,
+    "track": "خدمة العملاء وتجربة المستفيد",
+    "reason": "خدمة العملاء ترتبط بإدارة الأعمال والتسويق، وتخدم كذلك تخصصات السياحة والضيافة في التعامل مع المستفيدين."
+  },
+  {
+    "category": "FC - Foundation",
+    "name": "Leadership",
+    "code": "LS",
+    "primary": "كلية إدارة الاعمال",
+    "secondary": [
+      "الكلية التطبيقية",
+      "كلية الهندسة",
+      "كلية الحاسبات و تقنية المعلومات"
+    ],
+    "primarySpec": "إدارة الأعمال",
+    "secondarySpec": [
+      "الموارد البشرية",
+      "الهندسة الصناعية",
+      "نظم المعلومات الإدارية"
+    ],
+    "fit": 90,
+    "track": "قيادة وإدارة",
+    "reason": "القيادة مناسبة لإدارة الأعمال والموارد البشرية، وتفيد تخصصات الهندسة الصناعية ونظم المعلومات في إدارة الفرق والمشاريع."
+  },
+  {
+    "category": "FC - Foundation",
+    "name": "Business Communication",
+    "code": "BC",
+    "primary": "كلية إدارة الاعمال",
+    "secondary": [
+      "كلية التربية والآداب",
+      "الكلية التطبيقية"
+    ],
+    "primarySpec": "اللغة الإنجليزية",
+    "secondarySpec": [
+      "إدارة الأعمال",
+      "التسويق",
+      "الإدارة المكتبية"
+    ],
+    "fit": 88,
+    "track": "اتصال مهني",
+    "reason": "الاتصال المهني يحتاج اللغة الإنجليزية والإدارة المكتبية، ويخدم إدارة الأعمال والتسويق في العروض والمراسلات."
+  },
+  {
+    "category": "FC - Foundation",
+    "name": "Business Etiquette",
+    "code": "BE",
+    "primary": "كلية إدارة الاعمال",
+    "secondary": [
+      "كلية السياحة والضيافة",
+      "الكلية التطبيقية"
+    ],
+    "primarySpec": "إدارة الأعمال",
+    "secondarySpec": [
+      "السفر والسياحة",
+      "إدارة الضيافة",
+      "الإدارة المكتبية"
+    ],
+    "fit": 86,
+    "track": "سلوك مهني وبروتوكول",
+    "reason": "البروتوكول والسلوك المهني مناسب لإدارة الأعمال والإدارة المكتبية والسياحة والضيافة."
+  },
+  {
+    "category": "MC - Master",
+    "name": "Project Management",
+    "code": "PM",
+    "primary": "كلية إدارة الاعمال",
+    "secondary": [
+      "كلية الهندسة",
+      "كلية الحاسبات و تقنية المعلومات"
+    ],
+    "primarySpec": "إدارة الأعمال",
+    "secondarySpec": [
+      "الهندسة الصناعية",
+      "تقنية المعلومات",
+      "نظم المعلومات الإدارية",
+      "الهندسة المدنية"
+    ],
+    "fit": 95,
+    "track": "إدارة مشاريع",
+    "reason": "إدارة المشاريع مناسبة لإدارة الأعمال، وتخدم الهندسة الصناعية والمدنية وتقنية المعلومات في التخطيط والتنفيذ والمتابعة."
+  },
+  {
+    "category": "MC - Master",
+    "name": "Business Management",
+    "code": "BM",
+    "primary": "كلية إدارة الاعمال",
+    "secondary": [
+      "الكلية التطبيقية"
+    ],
+    "primarySpec": "إدارة الأعمال",
+    "secondarySpec": [
+      "الموارد البشرية",
+      "نظم المعلومات الإدارية",
+      "المحاسبة"
+    ],
+    "fit": 96,
+    "track": "إدارة وأعمال",
+    "reason": "الشهادة مرتبطة مباشرة بتخصص إدارة الأعمال، ومعها موارد بشرية ومحاسبة ونظم معلومات إدارية."
+  },
+  {
+    "category": "MC - Master",
+    "name": "Marketing",
+    "code": "MKT",
+    "primary": "كلية إدارة الاعمال",
+    "secondary": [
+      "كلية التصاميم والفنون",
+      "كلية الحاسبات و تقنية المعلومات"
+    ],
+    "primarySpec": "التسويق",
+    "secondarySpec": [
+      "إدارة الأعمال",
+      "نظم المعلومات الإدارية",
+      "تصميم الأزياء والمنسوجات"
+    ],
+    "fit": 96,
+    "track": "تسويق",
+    "reason": "التسويق هو التخصص الرئيسي، ويمكن ربطه بنظم المعلومات للتسويق الرقمي وبالتصميم عند بناء الهوية البصرية."
+  },
+  {
+    "category": "MC - Master",
+    "name": "English Grammar for Business",
+    "code": "EGB",
+    "primary": "كلية التربية والآداب",
+    "secondary": [
+      "كلية إدارة الاعمال",
+      "الكلية التطبيقية"
+    ],
+    "primarySpec": "اللغة الإنجليزية",
+    "secondarySpec": [
+      "إدارة الأعمال",
+      "التسويق",
+      "الإدارة المكتبية"
+    ],
+    "fit": 94,
+    "track": "لغة أعمال",
+    "reason": "الشهادة لغوية مهنية، لذلك أقرب تخصص لها اللغة الإنجليزية مع تطبيقات في الأعمال والتسويق والإدارة المكتبية."
+  },
+  {
+    "category": "MC - Master",
+    "name": "Accounting and Budgeting",
+    "code": "AB",
+    "primary": "كلية إدارة الاعمال",
+    "secondary": [
+      "الكلية التطبيقية"
+    ],
+    "primarySpec": "المحاسبة",
+    "secondarySpec": [
+      "التمويل والاستثمار",
+      "إدارة الأعمال",
+      "نظم المعلومات الإدارية"
+    ],
+    "fit": 98,
+    "track": "محاسبة ومالية",
+    "reason": "المحاسبة والميزانيات ترتبط مباشرة بالمحاسبة والتمويل والاستثمار داخل كلية إدارة الأعمال."
+  },
+  {
+    "category": "MC - Master",
+    "name": "Tourism and Hospitality",
+    "code": "TH",
+    "primary": "كلية السياحة والضيافة",
+    "secondary": [
+      "كلية إدارة الاعمال"
+    ],
+    "primarySpec": "إدارة الضيافة",
+    "secondarySpec": [
+      "السفر والسياحة",
+      "إدارة الأغذية والمشروبات",
+      "التسويق"
+    ],
+    "fit": 98,
+    "track": "سياحة وضيافة",
+    "reason": "الشهادة مطابقة لتخصصات كلية السياحة والضيافة، خصوصًا إدارة الضيافة والسفر والسياحة."
+  },
+  {
+    "category": "MC - Master",
+    "name": "Computer Technology Specialist",
+    "code": "CTS",
+    "primary": "كلية الحاسبات و تقنية المعلومات",
+    "secondary": [
+      "الكلية التطبيقية",
+      "كلية الهندسة"
+    ],
+    "primarySpec": "تقنية المعلومات",
+    "secondarySpec": [
+      "علوم الحاسب",
+      "هندسة الحاسب",
+      "البرمجة وعلوم الحاسب",
+      "أنظمة المراقبة"
+    ],
+    "fit": 98,
+    "track": "تقنية وحاسب",
+    "reason": "الشهادة تقنية، لذلك ترتبط بتقنية المعلومات وعلوم الحاسب وهندسة الحاسب والبرمجة."
+  },
+  {
+    "category": "CC - Corporate",
+    "name": "Artificial Intelligence Generative",
+    "code": "AIG",
+    "primary": "كلية الحاسبات و تقنية المعلومات",
+    "secondary": [
+      "كلية العلوم",
+      "كلية إدارة الاعمال"
+    ],
+    "primarySpec": "علوم الحاسب",
+    "secondarySpec": [
+      "تقنية المعلومات",
+      "هندسة الحاسب",
+      "نظم المعلومات الإدارية",
+      "الإحصاء"
+    ],
+    "fit": 96,
+    "track": "ذكاء اصطناعي",
+    "reason": "الذكاء الاصطناعي يرتبط بعلوم الحاسب وتقنية المعلومات، ومعه الإحصاء ونظم المعلومات الإدارية للتطبيقات والتحليل."
+  },
+  {
+    "category": "CC - Corporate",
+    "name": "Corporate Governance Applications",
+    "code": "CGA",
+    "primary": "كلية الشريعة والقانون",
+    "secondary": [
+      "كلية إدارة الاعمال"
+    ],
+    "primarySpec": "القانون",
+    "secondarySpec": [
+      "الشريعة",
+      "المحاسبة",
+      "إدارة الأعمال",
+      "نظم المعلومات الإدارية"
+    ],
+    "fit": 91,
+    "track": "حوكمة والتزام",
+    "reason": "الحوكمة أقرب إلى القانون والأنظمة، وتدعمها المحاسبة وإدارة الأعمال في الرقابة والالتزام."
+  },
+  {
+    "category": "CC - Corporate",
+    "name": "Future Forecasting",
+    "code": "FF",
+    "primary": "كلية العلوم",
+    "secondary": [
+      "كلية إدارة الاعمال",
+      "كلية الحاسبات و تقنية المعلومات"
+    ],
+    "primarySpec": "الإحصاء",
+    "secondarySpec": [
+      "إدارة الأعمال",
+      "نظم المعلومات الإدارية",
+      "الرياضيات"
+    ],
+    "fit": 90,
+    "track": "استشراف وتحليل",
+    "reason": "التنبؤ يعتمد على الإحصاء والرياضيات، ويخدم إدارة الأعمال ونظم المعلومات الإدارية في التخطيط."
+  },
+  {
+    "category": "CC - Corporate",
+    "name": "Human Resources Management",
+    "code": "HRM",
+    "primary": "الكلية التطبيقية",
+    "secondary": [
+      "كلية إدارة الاعمال"
+    ],
+    "primarySpec": "الموارد البشرية",
+    "secondarySpec": [
+      "إدارة الأعمال",
+      "نظم المعلومات الإدارية"
+    ],
+    "fit": 97,
+    "track": "موارد بشرية",
+    "reason": "الشهادة مطابقة لتخصص الموارد البشرية وتفيد إدارة الأعمال ونظم المعلومات الإدارية في إدارة العاملين."
+  },
+  {
+    "category": "CC - Corporate",
+    "name": "TOT",
+    "code": "TOT",
+    "primary": "كلية التربية والآداب",
+    "secondary": [
+      "الكلية التطبيقية",
+      "كلية إدارة الاعمال"
+    ],
+    "primarySpec": "مناهج وطرق تدريس",
+    "secondarySpec": [
+      "اللغة الإنجليزية",
+      "الموارد البشرية",
+      "إدارة الأعمال"
+    ],
+    "fit": 88,
+    "track": "تدريب المدربين",
+    "reason": "تدريب المدربين أقرب لمناهج وطرق التدريس، ويمكن ربطه باللغة الإنجليزية والموارد البشرية للأغراض التدريبية."
+  },
+  {
+    "category": "CC - Corporate",
+    "name": "Happy Organization ( H2O )",
+    "code": "H2O",
+    "primary": "الكلية التطبيقية",
+    "secondary": [
+      "كلية إدارة الاعمال"
+    ],
+    "primarySpec": "الموارد البشرية",
+    "secondarySpec": [
+      "إدارة الأعمال",
+      "الإدارة والتخطيط التربوي"
+    ],
+    "fit": 86,
+    "track": "بيئة عمل وسعادة مؤسسية",
+    "reason": "السعادة المؤسسية مرتبطة بالموارد البشرية وإدارة الأعمال، وتفيد الإدارة والتخطيط في بناء بيئة العمل."
+  },
+  {
+    "category": "CC - Corporate",
+    "name": "Executive Secretary",
+    "code": "ES",
+    "primary": "الكلية التطبيقية",
+    "secondary": [
+      "كلية إدارة الاعمال",
+      "كلية التربية والآداب"
+    ],
+    "primarySpec": "الإدارة المكتبية",
+    "secondarySpec": [
+      "إدارة الأعمال",
+      "اللغة الإنجليزية",
+      "نظم المعلومات الإدارية"
+    ],
+    "fit": 98,
+    "track": "سكرتارية وإدارة مكتبية",
+    "reason": "الشهادة مطابقة لتخصص الإدارة المكتبية، وتحتاج لغة إنجليزية ونظم معلومات وإدارة أعمال."
+  },
+  {
+    "category": "CC - Corporate",
+    "name": "Data Analysis Using Power BI - Exam",
+    "code": "PBI",
+    "primary": "كلية الحاسبات و تقنية المعلومات",
+    "secondary": [
+      "كلية إدارة الاعمال",
+      "كلية العلوم"
+    ],
+    "primarySpec": "نظم المعلومات الإدارية",
+    "secondarySpec": [
+      "تقنية المعلومات",
+      "علوم الحاسب",
+      "الإحصاء",
+      "المحاسبة"
+    ],
+    "fit": 95,
+    "track": "تحليل بيانات وذكاء أعمال",
+    "reason": "Power BI وتحليل البيانات يرتبطان بنظم المعلومات الإدارية وتقنية المعلومات والإحصاء، مع فائدة قوية للمحاسبة."
+  },
+  {
+    "category": "CC - Corporate",
+    "name": "National Program of Happiness & Positivity",
+    "code": "NHP",
+    "primary": "الكلية التطبيقية",
+    "secondary": [
+      "كلية إدارة الاعمال",
+      "كلية التربية والآداب"
+    ],
+    "primarySpec": "الموارد البشرية",
+    "secondarySpec": [
+      "إدارة الأعمال",
+      "الإدارة والتخطيط التربوي",
+      "اللغة الإنجليزية"
+    ],
+    "fit": 84,
+    "track": "إيجابية وجودة حياة",
+    "reason": "البرنامج سلوكي مؤسسي، لذلك أقرب للموارد البشرية وإدارة الأعمال، ويمكن الاستفادة منه في بيئات التعليم والتدريب."
+  },
+  {
+    "category": "CC - Corporate",
+    "name": "Effective Crowd Management",
+    "code": "ECM",
+    "primary": "كلية السياحة والضيافة",
+    "secondary": [
+      "كلية الشريعة والقانون",
+      "كلية إدارة الاعمال"
+    ],
+    "primarySpec": "السفر والسياحة",
+    "secondarySpec": [
+      "إدارة الضيافة",
+      "إدارة الأغذية والمشروبات",
+      "القانون"
+    ],
+    "fit": 89,
+    "track": "إدارة حشود وفعاليات",
+    "reason": "إدارة الحشود تخدم السياحة والضيافة والفعاليات، ومعها جانب قانوني وتنظيمي مهم."
+  },
+  {
+    "category": "CC - Corporate",
+    "name": "Modern Project Management Methodologies",
+    "code": "MPM",
+    "primary": "كلية إدارة الاعمال",
+    "secondary": [
+      "كلية الهندسة",
+      "كلية الحاسبات و تقنية المعلومات"
+    ],
+    "primarySpec": "إدارة الأعمال",
+    "secondarySpec": [
+      "الهندسة الصناعية",
+      "تقنية المعلومات",
+      "نظم المعلومات الإدارية"
+    ],
+    "fit": 94,
+    "track": "منهجيات إدارة مشاريع",
+    "reason": "منهجيات المشاريع مناسبة لإدارة الأعمال والهندسة الصناعية وتقنية المعلومات."
+  },
+  {
+    "category": "CC - Corporate",
+    "name": "Digital Tools in Project Management",
+    "code": "DPM",
+    "primary": "كلية الحاسبات و تقنية المعلومات",
+    "secondary": [
+      "كلية إدارة الاعمال",
+      "كلية الهندسة"
+    ],
+    "primarySpec": "نظم المعلومات الإدارية",
+    "secondarySpec": [
+      "تقنية المعلومات",
+      "علوم الحاسب",
+      "الهندسة الصناعية",
+      "إدارة الأعمال"
+    ],
+    "fit": 92,
+    "track": "أدوات رقمية للمشاريع",
+    "reason": "الأدوات الرقمية في إدارة المشاريع تقع بين نظم المعلومات وتقنية المعلومات وإدارة الأعمال."
+  },
+  {
+    "category": "CC - Corporate",
+    "name": "Digital Marketing",
+    "code": "DMKT",
+    "primary": "كلية إدارة الاعمال",
+    "secondary": [
+      "كلية الحاسبات و تقنية المعلومات",
+      "كلية التصاميم والفنون"
+    ],
+    "primarySpec": "التسويق",
+    "secondarySpec": [
+      "نظم المعلومات الإدارية",
+      "إدارة الأعمال",
+      "تصميم الأزياء والمنسوجات"
+    ],
+    "fit": 96,
+    "track": "تسويق رقمي",
+    "reason": "التسويق الرقمي يرتبط بالتسويق، ويستفيد من نظم المعلومات ومن تخصصات التصميم في المحتوى والهوية."
+  },
+  {
+    "category": "CC - Corporate",
+    "name": "Brand Strategy",
+    "code": "BS",
+    "primary": "كلية إدارة الاعمال",
+    "secondary": [
+      "كلية التصاميم والفنون",
+      "كلية الحاسبات و تقنية المعلومات"
+    ],
+    "primarySpec": "التسويق",
+    "secondarySpec": [
+      "إدارة الأعمال",
+      "تصميم الأزياء والمنسوجات",
+      "نظم المعلومات الإدارية"
+    ],
+    "fit": 93,
+    "track": "استراتيجية علامة تجارية",
+    "reason": "استراتيجية العلامة التجارية تقع ضمن التسويق وإدارة الأعمال، وتستفيد من التصميم ونظم المعلومات."
+  },
+  {
+    "category": "CC - Corporate",
+    "name": "Negotiation & Closing Deals",
+    "code": "NC",
+    "primary": "كلية إدارة الاعمال",
+    "secondary": [
+      "كلية الشريعة والقانون"
+    ],
+    "primarySpec": "التسويق",
+    "secondarySpec": [
+      "القانون",
+      "إدارة الأعمال",
+      "التمويل والاستثمار"
+    ],
+    "fit": 93,
+    "track": "تفاوض وإغلاق صفقات",
+    "reason": "التفاوض وإغلاق الصفقات يرتبط بالتسويق وإدارة الأعمال، مع حاجة للقانون والتمويل في العقود والصفقات."
+  },
+  {
+    "category": "CC - Corporate",
+    "name": "Customer Relationship Management",
+    "code": "CRM",
+    "primary": "كلية إدارة الاعمال",
+    "secondary": [
+      "كلية الحاسبات و تقنية المعلومات",
+      "كلية السياحة والضيافة"
+    ],
+    "primarySpec": "نظم المعلومات الإدارية",
+    "secondarySpec": [
+      "التسويق",
+      "إدارة الأعمال",
+      "إدارة الضيافة"
+    ],
+    "fit": 93,
+    "track": "إدارة علاقات العملاء",
+    "reason": "CRM يعتمد على نظم المعلومات الإدارية والتسويق، ويخدم إدارة الأعمال والضيافة في إدارة العملاء."
+  },
+  {
+    "category": "CC - Corporate",
+    "name": "Measuring & Analyzing Customer Satisfaction",
+    "code": "MCS",
+    "primary": "كلية إدارة الاعمال",
+    "secondary": [
+      "كلية العلوم",
+      "كلية الحاسبات و تقنية المعلومات",
+      "كلية السياحة والضيافة"
+    ],
+    "primarySpec": "التسويق",
+    "secondarySpec": [
+      "الإحصاء",
+      "نظم المعلومات الإدارية",
+      "إدارة الضيافة"
+    ],
+    "fit": 91,
+    "track": "قياس رضا العملاء",
+    "reason": "قياس رضا العملاء يخدم التسويق، ويحتاج الإحصاء ونظم المعلومات لتحليل النتائج."
+  },
+  {
+    "category": "CC - Corporate",
+    "name": "Service Quality & Customer Experience Management",
+    "code": "SCM",
+    "primary": "كلية إدارة الاعمال",
+    "secondary": [
+      "كلية السياحة والضيافة"
+    ],
+    "primarySpec": "التسويق",
+    "secondarySpec": [
+      "إدارة الضيافة",
+      "إدارة الأغذية والمشروبات",
+      "إدارة الأعمال"
+    ],
+    "fit": 92,
+    "track": "جودة الخدمة وتجربة العميل",
+    "reason": "جودة الخدمة وتجربة العميل ترتبط بالتسويق وإدارة الأعمال وتخصصات الضيافة."
+  },
+  {
+    "category": "CC - Corporate",
+    "name": "Data Analytics & Business Intelligence",
+    "code": "DBI",
+    "primary": "كلية الحاسبات و تقنية المعلومات",
+    "secondary": [
+      "كلية إدارة الاعمال",
+      "كلية العلوم"
+    ],
+    "primarySpec": "نظم المعلومات الإدارية",
+    "secondarySpec": [
+      "تقنية المعلومات",
+      "علوم الحاسب",
+      "الإحصاء",
+      "إدارة الأعمال"
+    ],
+    "fit": 96,
+    "track": "تحليلات وذكاء أعمال",
+    "reason": "ذكاء الأعمال يرتبط بنظم المعلومات الإدارية وتقنية المعلومات وعلوم الحاسب والإحصاء."
+  },
+  {
+    "category": "CC - Corporate",
+    "name": "AI Applications for Customer Experience",
+    "code": "ACE",
+    "primary": "كلية الحاسبات و تقنية المعلومات",
+    "secondary": [
+      "كلية إدارة الاعمال",
+      "كلية السياحة والضيافة"
+    ],
+    "primarySpec": "نظم المعلومات الإدارية",
+    "secondarySpec": [
+      "علوم الحاسب",
+      "التسويق",
+      "إدارة الضيافة",
+      "تقنية المعلومات"
+    ],
+    "fit": 92,
+    "track": "ذكاء اصطناعي وتجربة عميل",
+    "reason": "تطبيقات الذكاء الاصطناعي لتجربة العميل تجمع بين نظم المعلومات وعلوم الحاسب والتسويق والضيافة."
+  }
+];
+const collegeKeywords = [
+  {
+    "college": "كلية الحاسبات و تقنية المعلومات",
+    "primarySpec": "علوم الحاسب",
+    "secondarySpec": [
+      "تقنية المعلومات",
+      "نظم المعلومات الإدارية",
+      "الإحصاء"
+    ],
+    "secondary": [
+      "كلية إدارة الاعمال",
+      "كلية العلوم"
+    ],
+    "words": [
+      "ai",
+      "artificial",
+      "intelligence",
+      "generative",
+      "power bi",
+      "data",
+      "analytics",
+      "bi",
+      "computer",
+      "technology",
+      "it",
+      "software",
+      "programming",
+      "cyber",
+      "network",
+      "digital tools",
+      "ذكاء",
+      "اصطناعي",
+      "بيانات",
+      "تحليل",
+      "حاسب",
+      "تقنية",
+      "برمجة",
+      "أمن",
+      "شبكات",
+      "باور"
+    ]
+  },
+  {
+    "college": "كلية إدارة الاعمال",
+    "primarySpec": "التسويق",
+    "secondarySpec": [
+      "إدارة الأعمال",
+      "نظم المعلومات الإدارية",
+      "التمويل والاستثمار"
+    ],
+    "secondary": [
+      "كلية الحاسبات و تقنية المعلومات",
+      "كلية التصاميم والفنون"
+    ],
+    "words": [
+      "sales",
+      "marketing",
+      "brand",
+      "customer",
+      "crm",
+      "satisfaction",
+      "service quality",
+      "deals",
+      "negotiation",
+      "business",
+      "management",
+      "بيع",
+      "مبيعات",
+      "تسويق",
+      "عميل",
+      "عملاء",
+      "علامة",
+      "تفاوض",
+      "صفقات",
+      "أعمال"
+    ]
+  },
+  {
+    "college": "كلية إدارة الاعمال",
+    "primarySpec": "إدارة الأعمال",
+    "secondarySpec": [
+      "الموارد البشرية",
+      "المحاسبة",
+      "نظم المعلومات الإدارية"
+    ],
+    "secondary": [
+      "الكلية التطبيقية"
+    ],
+    "words": [
+      "leadership",
+      "business management",
+      "governance",
+      "corporate",
+      "organization",
+      "hr",
+      "human resources",
+      "secretary",
+      "executive",
+      "إدارة",
+      "قيادة",
+      "حوكمة",
+      "موارد",
+      "سكرتارية",
+      "منظمة"
+    ]
+  },
+  {
+    "college": "كلية إدارة الاعمال",
+    "primarySpec": "المحاسبة",
+    "secondarySpec": [
+      "التمويل والاستثمار",
+      "إدارة الأعمال",
+      "نظم المعلومات الإدارية"
+    ],
+    "secondary": [
+      "الكلية التطبيقية"
+    ],
+    "words": [
+      "accounting",
+      "budget",
+      "finance",
+      "investment",
+      "محاسبة",
+      "ميزانية",
+      "مالية",
+      "تمويل",
+      "استثمار"
+    ]
+  },
+  {
+    "college": "كلية السياحة والضيافة",
+    "primarySpec": "إدارة الضيافة",
+    "secondarySpec": [
+      "السفر والسياحة",
+      "إدارة الأغذية والمشروبات",
+      "التسويق"
+    ],
+    "secondary": [
+      "كلية إدارة الاعمال"
+    ],
+    "words": [
+      "tourism",
+      "hospitality",
+      "crowd",
+      "guest",
+      "hotel",
+      "food",
+      "beverage",
+      "سياحة",
+      "ضيافة",
+      "حشود",
+      "فندق",
+      "سفر",
+      "أغذية",
+      "مشروبات"
+    ]
+  },
+  {
+    "college": "كلية التربية والآداب",
+    "primarySpec": "اللغة الإنجليزية",
+    "secondarySpec": [
+      "إدارة الأعمال",
+      "الإدارة المكتبية",
+      "مناهج وطرق تدريس"
+    ],
+    "secondary": [
+      "كلية إدارة الاعمال",
+      "الكلية التطبيقية"
+    ],
+    "words": [
+      "english",
+      "grammar",
+      "language",
+      "communication",
+      "tot",
+      "training",
+      "trainer",
+      "education",
+      "لغة",
+      "إنجليزي",
+      "اتصال",
+      "تواصل",
+      "تدريب",
+      "مدربين",
+      "تعليم"
+    ]
+  },
+  {
+    "college": "كلية الهندسة",
+    "primarySpec": "الهندسة الصناعية",
+    "secondarySpec": [
+      "الهندسة المدنية",
+      "الهندسة الكهربائية",
+      "الهندسة الميكانيكية",
+      "إدارة الأعمال"
+    ],
+    "secondary": [
+      "كلية إدارة الاعمال",
+      "كلية الحاسبات و تقنية المعلومات"
+    ],
+    "words": [
+      "engineering",
+      "industrial",
+      "quality",
+      "project",
+      "process",
+      "operations",
+      "هندسة",
+      "صناعية",
+      "جودة",
+      "تشغيل",
+      "مشاريع",
+      "عمليات"
+    ]
+  },
+  {
+    "college": "كلية الشريعة والقانون",
+    "primarySpec": "القانون",
+    "secondarySpec": [
+      "الشريعة",
+      "إدارة الأعمال",
+      "المحاسبة"
+    ],
+    "secondary": [
+      "كلية إدارة الاعمال"
+    ],
+    "words": [
+      "law",
+      "legal",
+      "compliance",
+      "contract",
+      "governance",
+      "أنظمة",
+      "قانون",
+      "امتثال",
+      "عقد",
+      "حوكمة",
+      "شريعة"
+    ]
+  },
+  {
+    "college": "كلية العلوم",
+    "primarySpec": "الإحصاء",
+    "secondarySpec": [
+      "الرياضيات",
+      "علوم الحاسب",
+      "نظم المعلومات الإدارية"
+    ],
+    "secondary": [
+      "كلية الحاسبات و تقنية المعلومات",
+      "كلية إدارة الاعمال"
+    ],
+    "words": [
+      "statistics",
+      "forecast",
+      "research",
+      "math",
+      "science",
+      "إحصاء",
+      "تنبؤ",
+      "استشراف",
+      "بحث",
+      "علوم",
+      "رياضيات"
+    ]
+  },
+  {
+    "college": "كلية التصاميم والفنون",
+    "primarySpec": "تصميم الأزياء والمنسوجات",
+    "secondarySpec": [
+      "التصميم الداخلي",
+      "التسويق",
+      "إدارة الأعمال"
+    ],
+    "secondary": [
+      "كلية إدارة الاعمال"
+    ],
+    "words": [
+      "design",
+      "creative",
+      "visual",
+      "content",
+      "تصميم",
+      "فنون",
+      "إبداع",
+      "محتوى",
+      "هوية"
+    ]
+  }
+];
+
+function unique(arr) { return [...new Set(arr.filter(Boolean))]; }
+function cleanList(arr) { return arr.filter(x => !String(x).includes("جميع") && !String(x).includes("الفروع")); }
+
+function init() {
+  const cats = unique(certs.map(c => c.category));
+  const colleges = unique(cleanList(certs.flatMap(c => [c.primary, ...c.secondary]))).sort();
+  const specs = unique(certs.flatMap(c => [c.primarySpec, ...c.secondarySpec])).sort();
+  document.getElementById("categoryFilter").innerHTML += cats.map(c => `<option>${c}</option>`).join("");
+  document.getElementById("collegeFilter").innerHTML += colleges.map(c => `<option>${c}</option>`).join("");
+  document.getElementById("specFilter").innerHTML += specs.map(c => `<option>${c}</option>`).join("");
+  document.getElementById("totalCerts").textContent = certs.length;
+  document.getElementById("totalColleges").textContent = colleges.length;
+  document.getElementById("totalSpecs").textContent = specs.length;
+  const collegeCounts = {}; const specCounts = {};
+  certs.forEach(c => { collegeCounts[c.primary] = (collegeCounts[c.primary] || 0) + 1; specCounts[c.primarySpec] = (specCounts[c.primarySpec] || 0) + 1; });
+  const sortedSpecs = Object.entries(specCounts).sort((a,b)=>b[1]-a[1]);
+  document.getElementById("topSpec").textContent = sortedSpecs[0][0];
+  renderMiniCards("collegeCards", collegeCounts, 8);
+  renderMiniCards("specCards", specCounts, 10);
+  const utList = document.getElementById("utSpecList");
+  if (utList) utList.innerHTML = utSpecialtyMeta.map(m => `<span class="pill" title="${m.college} - ${m.level}">${m.name} — ${m.level}</span>`).join(" ");
+  renderUTSpecMetaCards();
+  renderTable();
+  if(localStorage.getItem("ibtameaDark") === "1") document.body.classList.add("dark");
+}
+
+
+function renderUTSpecMetaCards() {
+  const target = document.getElementById("utSpecMetaCards");
+  if(!target) return;
+  const usedSpecs = unique(certs.flatMap(c => [c.primarySpec, ...c.secondarySpec])).sort((a,b)=>a.localeCompare(b, 'ar'));
+  target.innerHTML = usedSpecs.map(s => {
+    const m = getSpecMeta(s);
+    return `<div class="card-mini">
+      <b>${s}</b>
+      <div class="meta">
+        <span class="badge-mini">موجود: نعم</span>
+        <span class="badge-mini">${m.level}</span>
+        <span class="badge-mini">${m.duration}</span>
+      </div>
+      <div class="note" style="margin-top:6px">${m.college}</div>
+    </div>`;
+  }).join("");
+}
+
+function renderMiniCards(id, counts, limit) {
+  document.getElementById(id).innerHTML = Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0, limit).map(([name,count]) => `<div class="card-mini"><b>${count}</b><br><span>${name}</span></div>`).join("");
+}
+
+function renderTable() {
+  const q = document.getElementById("searchBox").value.trim().toLowerCase();
+  const cat = document.getElementById("categoryFilter").value;
+  const college = document.getElementById("collegeFilter").value;
+  const spec = document.getElementById("specFilter").value;
+  const minFit = Number(document.getElementById("fitFilter").value || 0);
+  const rows = certs.filter(c => {
+    const text = [c.name,c.code,c.category,c.primary,...c.secondary,c.primarySpec,...c.secondarySpec,c.track,c.reason].join(" ").toLowerCase();
+    const collegeOk = !college || c.primary === college || c.secondary.includes(college);
+    const specOk = !spec || c.primarySpec === spec || c.secondarySpec.includes(spec);
+    return (!q || text.includes(q)) && (!cat || c.category === cat) && collegeOk && specOk && c.fit >= minFit;
+  });
+  document.getElementById("tbody").innerHTML = rows.map((c,i) => `
+    <tr>
+      <td>${i+1}</td>
+      <td><b>${c.name}</b></td>
+      <td><span class="pill">${c.code}</span></td>
+      <td>${c.category}</td>
+      <td><span class="pill good">${c.primary}</span></td>
+      <td>${specBadge(c.primarySpec, "warn")}</td>
+      <td>${c.secondarySpec.map(s=>specBadge(s)).join(" ")}</td>
+      <td>${c.secondary.map(s=>`<span class="pill">${s}</span>`).join(" ")}</td>
+      <td>${c.track}</td>
+      <td class="score">${c.fit}%<div class="bar"><span style="width:${c.fit}%"></span></div></td>
+      <td>${c.reason}</td>
+    </tr>
+  `).join("");
+}
+
+function classifyNew() {
+  const name = (document.getElementById("newCertName").value || "").trim();
+  const code = (document.getElementById("newCertCode").value || "").trim();
+  const out = document.getElementById("newResult");
+  if(!name) { out.style.display = "block"; out.innerHTML = "اكتب اسم الشهادة أولاً."; return; }
+  const lower = name.toLowerCase();
+  let best = null;
+  for (const rule of collegeKeywords) {
+    let hits = 0;
+    rule.words.forEach(w => { if(lower.includes(w.toLowerCase())) hits++; });
+    if(!best || hits > best.hits) best = {...rule, hits};
+  }
+  if(!best || best.hits === 0) best = {college:"كلية إدارة الاعمال", primarySpec:"إدارة الأعمال", secondarySpec:["التسويق", "نظم المعلومات الإدارية", "الموارد البشرية"], secondary:["الكلية التطبيقية"], hits:0};
+  const confidence = Math.min(98, 70 + best.hits * 8);
+  out.style.display = "block";
+  out.innerHTML = `
+    <div><span class="pill">${code || "بدون اختصار"}</span></div>
+    <h3 style="margin:8px 0 4px">${name}</h3>
+    <div>الكلية المقترحة: <span class="pill good">${best.college}</span></div>
+    <div style="margin-top:7px">التخصص المقترح: ${specBadge(best.primarySpec, "warn")}</div>
+    <div style="margin-top:7px">تخصصات بديلة من جامعة تبوك: ${best.secondarySpec.map(s=>specBadge(s)).join(" ")}</div>
+    <div style="margin-top:7px">كليات بديلة: ${best.secondary.map(s=>`<span class="pill">${s}</span>`).join(" ")}</div>
+    <div class="score" style="margin-top:10px">ثقة التصنيف: ${confidence}%<div class="bar"><span style="width:${confidence}%"></span></div></div>
+    <p class="note">راجع النتيجة يدويًا إذا كان اسم الشهادة عام أو لا يحتوي كلمات مفتاحية واضحة. كل التخصصات المقترحة هنا محصورة في تخصصات جامعة تبوك.</p>
+  `;
+}
+
+function exportCSV() {
+  const headers = ["الشهادة","الاختصار","التصنيف","الكلية الرئيسية","التخصص الرئيسي","موجود في جامعة تبوك","مرحلة التخصص الرئيسي","مدة التخصص الرئيسي","تخصصات إضافية","كليات إضافية","مسار التسويق","درجة الملاءمة","سبب الربط"];
+  const rows = certs.map(c => {
+    const m = getSpecMeta(c.primarySpec);
+    return [c.name,c.code,c.category,c.primary,c.primarySpec,"نعم",m.level,m.duration,c.secondarySpec.join(" | "),c.secondary.join(" | "),c.track,c.fit + "%",c.reason];
+  });
+  const csv = [headers, ...rows].map(r => r.map(v => `"${String(v).replaceAll('"','""')}"`).join(",")).join("\n");
+  const blob = new Blob(["\ufeff" + csv], {type: "text/csv;charset=utf-8;"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "ibtamea_tabuk_only_specialization_classification.csv"; a.click(); URL.revokeObjectURL(url);
+}
+
+function toggleDark() { document.body.classList.toggle("dark"); localStorage.setItem("ibtameaDark", document.body.classList.contains("dark") ? "1" : "0"); }
+init();
+</script>
+</body>
+</html>
